@@ -385,6 +385,9 @@ function route(){
   currentRoute=hash;
   refreshGuide(activeInfo,modules)
 }
+document.addEventListener('submit',event=>{
+  if(event.target&&event.target.id==='studio-freeze-form')return;
+});
 document.querySelector('.skip').onclick=e=>{
   e.preventDefault();
   main.focus()

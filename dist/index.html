@@ -7,6 +7,28 @@
 <title>Civic Atlas — AI Government &amp; Public Services</title>
 <meta name="description" content="A ten-volume professional learning series for AI in government. Explore Northbridge, work through public-service decisions and build a portfolio assurance brief.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+(function(){
+  var host=location.hostname;
+  if(host!=='localhost'&&host!=='127.0.0.1'){
+    document.documentElement.classList.add('studio-frozen');
+  }
+})();
+</script>
+<style>
+html.studio-frozen,html.studio-frozen body{overflow:hidden}
+html.studio-frozen body>:not(#studio-freeze){pointer-events:none;user-select:none}
+#studio-freeze{display:none;position:fixed;inset:0;z-index:2147483646;align-items:center;justify-content:center;padding:24px;background:rgba(16,31,32,.42);pointer-events:auto;user-select:text}
+html.studio-frozen #studio-freeze,html.studio-frozen #studio-freeze[hidden]{display:flex!important}
+#studio-freeze .studio-freeze-card{width:min(420px,100%);background:#fffef8;color:#182b28;border:1px solid #d9dcd3;border-radius:10px;padding:28px 26px 24px;box-shadow:0 18px 50px #10202240}
+#studio-freeze h1{font-family:"STIX Two Text",Georgia,"Times New Roman",serif;font-weight:400;font-size:32px;line-height:1.12;letter-spacing:-.03em;margin:0 0 10px}
+#studio-freeze p{margin:0 0 18px;color:#596762;font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif}
+#studio-freeze label{display:block;font:650 13px/1.4 Inter,"Helvetica Neue",Arial,sans-serif;margin:0 0 8px}
+#studio-freeze input[type=password]{width:100%;min-height:43px;padding:10px 12px;border:1px solid #b6bfb5;border-radius:5px;background:#fff;font:16px/1.4 Inter,"Helvetica Neue",Arial,sans-serif}
+#studio-freeze button{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:43px;margin-top:16px;padding:10px 17px;border:0;border-radius:5px;background:#294b40;color:#fff;font:650 13px/1.25 Inter,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+#studio-freeze .studio-freeze-error{margin:12px 0 0;color:#8b3a3a}
+#studio-freeze .studio-freeze-error[hidden]{display:none!important}
+</style>
 <link rel="preload" as="image" href="assets/district.webp">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="conference.css">
@@ -23,6 +45,156 @@
 <aside id="guide" aria-label="Milo, your page guide"></aside>
 <div class="sr" id="announcement" role="status" aria-live="polite"></div>
 <noscript>Enable JavaScript to use the guided series and the city simulator.</noscript>
+<div id="studio-freeze" hidden>
+<form id="studio-freeze-form" method="post" action="/__studio-login">
+<div class="studio-freeze-card" role="dialog" aria-modal="true" aria-labelledby="studio-freeze-title" aria-describedby="studio-freeze-body">
+<h1 id="studio-freeze-title">The studio is frozen</h1>
+<p id="studio-freeze-body">The studio is open. Enter the password to unlock it.</p>
+<label for="studio-password">Studio password</label>
+<input id="studio-password" name="password" type="password" autocomplete="current-password" required>
+<input type="hidden" name="next" id="studio-freeze-next" value="/">
+<p class="studio-freeze-error" id="studio-freeze-error" hidden>That password is not right. Try again.</p>
+<button type="submit">Unlock the studio</button>
+</div>
+</form>
+</div>
+<script>
+(function(){
+  var TAB_KEY='studio-freeze-tab';
+  var root=document.documentElement;
+  var modal=document.getElementById('studio-freeze');
+  var form=document.getElementById('studio-freeze-form');
+  var password=document.getElementById('studio-password');
+  var nextField=document.getElementById('studio-freeze-next');
+  var error=document.getElementById('studio-freeze-error');
+  var host=location.hostname;
+  var local=host==='localhost'||host==='127.0.0.1';
+
+  function hosted(){return !local}
+  function frozen(){return root.classList.contains('studio-frozen')}
+  function tabAccepted(){
+    try{return sessionStorage.getItem(TAB_KEY)==='1'}catch(e){return false}
+  }
+  function markTabAccepted(){
+    try{sessionStorage.setItem(TAB_KEY,'1')}catch(e){}
+  }
+  function clearTabAccepted(){
+    try{sessionStorage.removeItem(TAB_KEY)}catch(e){}
+  }
+  function currentNext(){
+    return location.pathname+location.search+location.hash;
+  }
+  function setNext(){
+    if(nextField)nextField.value=currentNext()||'/';
+  }
+  function setSiblingsInert(on){
+    Array.prototype.forEach.call(document.body.children,function(node){
+      if(node===modal)return;
+      if(on)node.setAttribute('inert','');
+      else node.removeAttribute('inert');
+    });
+  }
+  function freeze(){
+    root.classList.add('studio-frozen');
+    modal.hidden=false;
+    setSiblingsInert(true);
+    setNext();
+    if(password)password.focus();
+  }
+  function unfreeze(){
+    root.classList.remove('studio-frozen');
+    modal.hidden=true;
+    setSiblingsInert(false);
+  }
+  function showDenied(){
+    if(error)error.hidden=false;
+  }
+  function cleanDeniedQuery(){
+    var url=new URL(location.href);
+    if(url.searchParams.get('denied')!=='1')return false;
+    url.searchParams.delete('denied');
+    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    return true;
+  }
+  function readOpenCookie(){
+    return document.cookie.split(';').some(function(part){
+      return part.trim()==='studio_open=1';
+    });
+  }
+
+  document.addEventListener('submit',function(event){
+    if(event.target&&event.target.id==='studio-freeze-form')return;
+    if(frozen()){
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  },true);
+
+  ['keydown','keyup','keypress'].forEach(function(type){
+    document.addEventListener(type,function(event){
+      if(!frozen())return;
+      if(modal.contains(event.target))return;
+      event.preventDefault();
+      event.stopPropagation();
+    },true);
+  });
+
+  form.addEventListener('submit',function(){
+    setNext();
+    markTabAccepted();
+  });
+
+  if(frozen()){
+    modal.hidden=false;
+    setSiblingsInert(true);
+  }
+
+  var denied=cleanDeniedQuery();
+  if(denied){
+    clearTabAccepted();
+    showDenied();
+  }
+  setNext();
+
+  fetch('/__studio-session',{cache:'no-store',credentials:'same-origin'}).then(function(response){
+    return response.json().then(function(data){
+      return {ok:true,data:data};
+    });
+  }).then(function(result){
+    var data=result&&result.data;
+    if(!data||typeof data.locked!=='boolean'){
+      if(hosted())freeze();
+      else unfreeze();
+      return;
+    }
+    if(denied||data.locked){
+      if(data.locked)clearTabAccepted();
+      freeze();
+      if(denied)showDenied();
+      return;
+    }
+    if(tabAccepted()){
+      unfreeze();
+      return;
+    }
+    if(readOpenCookie()){
+      freeze();
+      return;
+    }
+    unfreeze();
+  }).catch(function(){
+    if(hosted()||denied){
+      freeze();
+      if(denied)showDenied();
+    }else unfreeze();
+  });
+
+  if(frozen()||denied){
+    freeze();
+    if(denied)showDenied();
+  }
+})();
+</script>
 <script type="module" src="app.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>

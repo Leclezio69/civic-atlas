@@ -33,9 +33,17 @@ In Vercel, choose **Add New → Project**, import the GitHub repository, and cli
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Node.js | 24.x |
-| Environment variables | None required |
+| Environment variables | Optional `SITE_PASSWORD` in Production |
 
 Vercel access is managed separately from the original ChatGPT-hosted site. Set your intended audience in Vercel before sharing. After deployment, open a playbook PDF, start the city simulator, and open **AI agent** in the main menu.
+
+## Studio password
+
+The hosted studio can stay visible behind a freeze modal until a visitor enters the studio password. The password lives only in the Vercel Production environment variable `SITE_PASSWORD`. The comparison trims a leading BOM and surrounding whitespace. Do not put the password in the HTML, cookies, or client script.
+
+A sensitive Vercel value cannot be read back. If the stored value is wrong or stale, replace `SITE_PASSWORD` and publish a new production deployment. Changing the variable does nothing until that deployment exists.
+
+Without `SITE_PASSWORD`, the studio is served with no freeze. On localhost, a missing password stays unlocked.
 
 ## Milo and saved work
 
